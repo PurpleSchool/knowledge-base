@@ -1,6 +1,6 @@
 ---
-metaTitle: "uv — современный менеджер пакетов Python"
-metaDescription: "Полное руководство по uv: установка, управление зависимостями, виртуальные окружения, lockfile и сравнение с pip и Poetry."
+metaTitle: "uv: менеджер пакетов Python вместо pip и Poetry"
+metaDescription: "Как пользоваться uv в Python: установка, виртуальное окружение, зависимости и lockfile. Чем uv отличается от pip и Poetry и когда его стоит брать."
 author: "Антон Ларичев"
 title: "uv — современный менеджер пакетов Python"
 preview: "uv — сверхбыстрый менеджер пакетов для Python, написанный на Rust. Заменяет pip, pip-tools, virtualenv и Poetry в одном инструменте."

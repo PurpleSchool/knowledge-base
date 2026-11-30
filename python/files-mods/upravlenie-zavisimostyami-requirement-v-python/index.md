@@ -1,6 +1,6 @@
 ---
-metaTitle: Управление зависимостями в Python через requirements
-metaDescription: Изучите работу с зависимостями в Python с помощью файла requirements.txt — как создавать, обновлять и устанавливать зависимости для проектов.
+metaTitle: Как установить зависимости из requirements.txt в Python
+metaDescription: "Как создать и установить зависимости из requirements.txt в Python: pip freeze, pip install -r, как обновить пакеты и типичные ошибки в окружении проекта."
 author: Олег Марков
 title: Управление зависимостями requirement в Python
 preview: Разбираем работу с зависимостями Python через requirements.txt — создание, установка и обновление библиотек для проекта.

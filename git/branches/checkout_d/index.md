@@ -1,6 +1,6 @@
 ---
-metaTitle: Удаление ветки git branch -d и git branch -D подробное руководство
-metaDescription: Разберитесь как безопасно удалять локальные и удаленные ветки в Git с помощью команд git branch -d и git branch -D с примерами и объяснениями
+metaTitle: "Как удалить ветку Git: git branch -d, -D и remote"
+metaDescription: "Как удалить ветку в Git: безопасное git branch -d, принудительное -D, удаление удалённой ветки через git push --delete и когда удалять ветку нельзя."
 author: Олег Марков
 title: Удаление ветки в Git - git branch -d и git branch -D
 preview: Узнайте как правильно и безопасно удалять ветки в Git с помощью git branch -d и git branch -D рассмотрим типичные сценарии ошибки и практики командной работы

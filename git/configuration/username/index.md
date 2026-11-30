@@ -1,6 +1,6 @@
 ---
-metaTitle: Настройка пользователя в Git через git config user.name
-metaDescription: Подробное руководство по настройке имени пользователя в Git через команду git config user.name - глобальная и локальная конфигурация примеры и частые ошибки
+metaTitle: "git config user.name: как задать имя и email"
+metaDescription: "Как настроить имя и email в Git: git config user.name и user.email локально и глобально. Примеры команд, проверка настроек и частые ошибки при коммите."
 author: Олег Марков
 title: Настройка пользователя в Git - git config user.name
 preview: Разбор команды git config user.name - как задать имя пользователя в Git на уровне системы глобально и для конкретного репозитория с примерами и пояснениями

@@ -445,6 +445,7 @@ Prettier форматирует код, но оставляет содержим
 
 ## Связанные темы
 
+- [Паттерны комментирования в React](https://purpleschool.ru/knowledge-base/react/patterns/commenting) — JSDoc, TODO и условные комментарии в JSX
 - [Документирование компонентов](../component-documentation/index.md) — Storybook и автодокументация
 - [Именование компонентов](../naming-conventions/index.md) — самодокументирующиеся имена
 - [Рефакторинг React-кода](../refactoring/index.md) — улучшение читаемости кода

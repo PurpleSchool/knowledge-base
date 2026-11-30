@@ -84,7 +84,7 @@ slice = append(slice, 5) // Добавляем элемент
 
 ```
 
-Срезы чаще используются в Go, так как они удобнее и гибче массивов.
+Срезы чаще используются в Go, так как они удобнее и гибче массивов. Как `append` меняет длину и ёмкость, разобрано в статье [Функция append в Go](https://purpleschool.ru/knowledge-base/golang/array-and-slices/append-in-go).
 
 ## Карты (map)
 

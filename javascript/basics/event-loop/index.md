@@ -4,7 +4,6 @@ metaDescription: Event Loop в JavaScript — что это, как работа
 author: Антон Ларичев
 title: Event Loop в JavaScript — как работает цикл событий
 preview: Разбираем Event Loop в JavaScript — стек вызовов, Web APIs, очередь задач, микрозадачи и макрозадачи. Понимание этого механизма критично для работы с async/await.
-canonical: https://purpleschool.ru/blog/event-loop-v-node.js-kak-rabotaet-i-zachem-eto-znat
 ---
 
 ## Введение
@@ -254,6 +253,10 @@ for (const id of ids) {
 // Параллельно — все запросы запускаются одновременно
 const results = await Promise.all(ids.map(id => fetch(`/api/${id}`)));
 ```
+
+## См. также
+
+Как те же очереди устроены на сервере — фазы timers, poll и check: [Event Loop в Node.js — как работает и зачем это знать](https://purpleschool.ru/blog/event-loop-v-node.js-kak-rabotaet-i-zachem-eto-znat).
 
 ## Заключение
 

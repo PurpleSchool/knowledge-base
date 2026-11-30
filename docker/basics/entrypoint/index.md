@@ -12,6 +12,8 @@ preview: Изучите основы и тонкости использован�
 
 Давайте разберемся, почему `ENTRYPOINT` так важен и как его использование может улучшить ваши контейнеры.
 
+Команды и инструкции ниже соответствуют Docker Engine 29.10 (ноябрь 2026) и Docker Compose V2. В этой ветке exec-форма передаёт аргументы массивом JSON, shell-форма запускает строку через `/bin/sh -c`.
+
 ## Что такое ENTRYPOINT?
 
 `ENTRYPOINT` — это директива в Dockerfile, которая позволяет задать неизменяемую команду, которая всегда будет выполняться при запуске контейнера. Это означает, что при использовании `ENTRYPOINT` у вас появляется точная уверенность, что заданный скрипт или команда всегда будет исполнена, что может быть критично для стабильности и функциональности вашего приложения.
@@ -116,6 +118,77 @@ ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 echo "Starting with arguments: $@"
 /usr/bin/some-command "$@"
 ```
+
+## Exec-форма, shell-форма и аргументы `docker run`
+
+В документации Docker shell-форма — это запись без массива JSON. В тексте выше она названа позиционной. Разница важна именно в момент `docker run`.
+
+Exec-форма запускает бинарник напрямую, он становится PID 1, сигналы остановки доходят до процесса:
+
+```dockerfile
+ENTRYPOINT ["node", "server.js"]
+CMD ["--port", "8080"]
+```
+
+`CMD` здесь — аргументы по умолчанию для `ENTRYPOINT`. Всё, что написано после имени образа в `docker run`, **заменяет `CMD` целиком** и дописывается к `ENTRYPOINT`. Старые аргументы из `CMD` с новыми не склеиваются.
+
+```bash
+docker run --rm myapp
+# node server.js --port 8080
+
+docker run --rm myapp --port 3000
+# node server.js --port 3000
+```
+
+Чтобы подменить саму команду, нужен `--entrypoint`. Аргументы после имени образа тогда относятся уже к новой команде:
+
+```bash
+docker run --rm --entrypoint node myapp --version
+# node --version
+```
+
+Shell-форма игнорирует и `CMD`, и аргументы `docker run`. Строка уходит в оболочку, PID 1 — это `/bin/sh`, а не ваше приложение:
+
+```dockerfile
+ENTRYPOINT node server.js --port 8080
+```
+
+```bash
+docker run --rm myapp --port 3000
+# всё равно: /bin/sh -c "node server.js --port 8080"
+# "--port 3000" до node не доходит
+```
+
+В Dockerfile действует последняя инструкция `ENTRYPOINT`. В JSON-массиве допустимы только двойные кавычки: одинарные делают инструкцию невалидной.
+
+### Один Dockerfile целиком
+
+```dockerfile
+# syntax=docker/dockerfile:1
+FROM node:24-alpine
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+COPY . .
+# exec-форма: node — PID 1, аргументы docker run дописываются сюда
+ENTRYPOINT ["node", "server.js"]
+# значение по умолчанию; docker run IMAGE <аргументы> заменяет эту строку
+CMD ["--port", "8080"]
+```
+
+```bash
+docker build -t myapp .
+docker run --rm myapp
+docker run --rm myapp --port 3000
+```
+
+Смежные материалы собраны в разделе [Docker](https://purpleschool.ru/knowledge-base/docker). Практика по образам и Compose — на курсе [Docker + Ansible](https://purpleschool.ru/course/docker).
+
+## Частая ошибка
+
+Пишут `ENTRYPOINT` shell-формой и ждут, что `docker run myapp --port 3000` допишет порт к команде. Shell-форма эти аргументы отбрасывает. Для аргументов при запуске нужна exec-форма и `CMD` как значение по умолчанию, как в Dockerfile выше.
+
+Вторая ошибка — несколько значений в `CMD` и ожидание, что `docker run myapp --debug` добавит флаг к ним. Добавится только то, что передано в `docker run`: `--port 8080` из `CMD` в эту команду уже не войдёт.
 
 ## Заключение
 

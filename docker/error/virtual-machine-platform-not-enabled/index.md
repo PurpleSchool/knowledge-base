@@ -10,6 +10,8 @@ preview: Решите проблему ошибки virtual machine platform not
 
 Docker — популярный инструмент для разработки, который позволяет создавать, развертывать и запускать приложения в контейнерах. Однако пользователи Windows иногда сталкиваются с проблемой, известной как "Ошибка virtual machine platform not enabled". Эта ошибка может помешать запуску Docker и требовать ручной настройки системы. В данной статье мы подробно рассмотрим причины возникновения этой ошибки, а также шаги, которые помогут вам ее исправить. Если вы регулярно работаете с Docker на Windows, то понимание этой проблемы и способов ее решения критически важно для эффективного использования контейнеров.
 
+Шаги ниже рассчитаны на Docker Desktop с движком Docker Engine 29.10 (ноябрь 2026) и бэкендом WSL 2. Для этого бэкенда нужны WSL 2.1.5 или новее и 64-битная Windows 10 22H2 (сборка 19045, редакции Pro, Enterprise или Education) либо Windows 11 23H2 и новее. На Windows Home тем же бэкендом запускают Linux-контейнеры: роли Hyper-V там нет. PowerShell для включения компонентов запускают от имени администратора.
+
 ## Понимание проблемы
 
 ### Что такое virtual machine platform?
@@ -52,13 +54,14 @@ Docker на Windows опирается на несколько служебны�
 Вы также можете использовать PowerShell для включения необходимых компонентов. Это может быть удобнее, если вы предпочитаете командную строку:
 
 ```powershell
-// Включаем Hyper-V
+# Hyper-V есть в Windows Pro и Enterprise. На Windows Home этой роли нет,
+# для бэкенда WSL 2 она не обязательна.
 Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All
 
-// Включаем Virtual Machine Platform
+# Компонент, без которого Docker пишет virtual machine platform not enabled
 Enable-WindowsOptionalFeature -Online -FeatureName VirtualMachinePlatform -All
 
-// Перезагрузите систему после выполнения этих команд
+# После команд перезагрузите компьютер
 ```
 
 ### Установка поддерживаемой версии Docker
@@ -82,6 +85,64 @@ Enable-WindowsOptionalFeature -Online -FeatureName VirtualMachinePlatform -All
 1. **Обновите драйвера**: Проверьте, доступны ли новые драйвера для вашего устройства и установите их.
 2. **Проверьте существующие настройки**: Если у вас установлена Windows 10 в режиме S, это может ограничивать работу Docker. Переключитесь на обычный режим Windows.
 3. **Антивирусные приложения**: Некоторые антивирусные программы могут блокировать функциональность Docker. Попробуйте временно отключить антивирус и проверить, решает ли это проблему.
+
+## Пошагово для Windows: Virtual Machine Platform и WSL 2
+
+Бэкенд Docker Desktop на Windows — WSL 2. Ему нужны включённая виртуализация процессора, компонент Virtual Machine Platform и платформа WSL версии 2. Галочка Hyper-V этот набор не заменяет: на Windows Home её нет, а сообщение Docker ссылается именно на Virtual Machine Platform.
+
+1. **Виртуализация в прошивке.** Диспетчер задач → «Производительность» → «ЦП». Внизу должно быть «Виртуализация: Включено». Если выключено, в BIOS/UEFI включают Intel VT-x или AMD-V и снова загружают Windows. Пока здесь «Выключено», компоненты Windows ситуацию не исправят.
+
+2. **Включить компоненты, не перезагружаясь после каждого.** В PowerShell от администратора:
+
+```powershell
+dism.exe /online /enable-feature /featurename:Microsoft-Windows-Subsystem-Linux /all /norestart
+dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart
+```
+
+Те же компоненты через командлеты:
+
+```powershell
+Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Windows-Subsystem-Linux -All -NoRestart
+Enable-WindowsOptionalFeature -Online -FeatureName VirtualMachinePlatform -All -NoRestart
+```
+
+3. **Перезагрузка.** Закройте Docker Desktop и перезагрузите Windows. Без reboot компоненты числятся включёнными, а платформа ещё не работает, и ошибка остаётся.
+
+4. **Довести WSL до версии 2.** После входа в систему, снова в PowerShell:
+
+```powershell
+wsl --update
+wsl --set-default-version 2
+```
+
+Если дистрибутив Linux для работы не нужен, платформу ставят и одной командой `wsl --install --no-distribution`, затем перезагрузка из шага 3. Обычный `wsl --install` дополнительно ставит Ubuntu.
+
+5. **Проверка.** Оба компонента должны быть в состоянии Enabled. Пакет WSL — не младше 2.1.5, версия дистрибутива по умолчанию — 2:
+
+```powershell
+Get-WindowsOptionalFeature -Online -FeatureName VirtualMachinePlatform
+Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Windows-Subsystem-Linux
+wsl --version
+wsl --status
+wsl -l -v
+```
+
+`wsl --version` печатает версию пакета WSL. Встроенный компонент Windows без обновления из шага 4 этого флага не знает: снова выполните `wsl --update`. В `wsl -l -v` колонка VERSION у установленных дистрибутивов равна 2. Дистрибутив с версией 1 переводят так: `wsl --set-version <имя> 2`.
+
+6. **Docker Desktop.** Settings → General → включите «Use the WSL 2 based engine». На системе, где WSL 2 уже есть, пункт часто включён по умолчанию и в настройках не показывается. Примените изменения и перезапустите Docker Desktop. Затем:
+
+```powershell
+docker version
+docker info
+```
+
+В `docker info` серверная часть отвечает, в тексте нет `virtual machine platform not enabled`. Клиент без сервера (`docker version` показывает только Client) значит, что демон всё ещё не поднялся: вернитесь к шагам 2–5.
+
+Смежные материалы — в разделе [Docker](https://purpleschool.ru/knowledge-base/docker). Установка и запуск контейнеров на Windows разбираются на курсе [Docker + Ansible](https://purpleschool.ru/course/docker).
+
+## Частая ошибка
+
+Включают только Hyper-V и не включают Virtual Machine Platform: текст ошибки при этом не меняется. Вторая ошибка — выполнить DISM и сразу открыть Docker без перезагрузки. Третья — оставить дистрибутив на WSL 1: `wsl -l -v` показывает VERSION 1, Docker Desktop с бэкендом WSL 2 такой дистрибутив не использует. Команды `dism` и `Enable-WindowsOptionalFeature` из обычного PowerShell без прав администратора завершаются отказом доступа, компонент остаётся выключенным.
 
 ## Заключение
 

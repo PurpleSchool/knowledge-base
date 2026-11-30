@@ -548,6 +548,7 @@ function WithRouter(Component) { ... }  // HOC — глагол допустим
 
 ## Связанные темы
 
+- [Паттерны имён в React](https://purpleschool.ru/knowledge-base/react/patterns/naming-conventions) — файлы, пропсы и индексные компоненты
 - [Документирование компонентов](../component-documentation/index.md) — JSDoc и Storybook
 - [Комментирование кода](../commenting/index.md) — когда и как комментировать
 - [Рефакторинг React-кода](../refactoring/index.md) — как улучшать существующий код

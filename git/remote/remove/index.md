@@ -1,6 +1,6 @@
 ---
-metaTitle: Удаление удаленного репозитория в Git - git remote remove
-metaDescription: Разберите команду git remote remove - как удалить лишний удаленный репозиторий, навести порядок в конфигурации Git и избежать типичных ошибок
+metaTitle: "git remote remove: как удалить origin и другой remote"
+metaDescription: "Как удалить привязку к удалённому репозиторию командой git remote remove: убрать origin, проверить список remote и не затронуть сам репозиторий на сервере."
 author: Олег Марков
 title: Удаление удаленного репозитория в Git - git remote remove
 preview: Узнайте как работает git remote remove - когда нужно удалять удаленный репозиторий из конфигурации Git и как делать это безопасно с примерами и пояснениями

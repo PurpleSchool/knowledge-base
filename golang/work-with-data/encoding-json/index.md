@@ -1,29 +1,14 @@
 ---
 metaTitle: Обработка JSON в Golang
-metaDescription: Разбираемся с обработкой JSON в языке программирования Go (Golang).
+metaDescription: encoding/json в Go: json.Marshal, json.Unmarshal, теги omitempty, ошибка неверного JSON и json.NewDecoder. Примеры проверены на Go 1.27.
 author: Александр Гольцман
 title: Обработка JSON в Go
-preview: В этой статье мы разберём, как сериализовать и десериализовать данные в JSON, а также рассмотрим полезные нюансы и лучшие практики.
+preview: Разбираем стандартный пакет encoding/json в Go: сериализация и десериализация, теги, обработка ошибок и работа с потоком. Примеры на Go 1.27.
 ---
-JSON (JavaScript Object Notation) — один из самых популярных форматов для хранения и передачи данных. В языке программирования Go для работы с JSON предусмотрен стандартный пакет `encoding/json`, который позволяет кодировать и декодировать данные с минимальными усилиями. В этой статье мы разберём, как сериализовать и десериализовать данные в JSON, а также рассмотрим полезные нюансы и лучшие практики.
 
-### Основы работы с JSON в Go
+JSON (JavaScript Object Notation) — основной формат для обмена данными в веб-сервисах. В Go для этого есть стандартный пакет `encoding/json`: он кодирует структуры в JSON и разбирает JSON обратно. Примеры в статье проверены на **Go 1.27**. Разбираем стабильный `encoding/json`; пакет `encoding/json/v2` здесь не рассматриваем.
 
-В Go JSON представлен строками, которые можно преобразовать в структуры (`struct`) или карты (`map`). Основные операции с JSON включают:
-
-- Кодирование (сериализацию) структур в JSON.
-- Декодирование (разбор) JSON в структуры.
-- Обработку JSON с динамической структурой.
-
-Для эффективной обработки JSON в Go необходимо понимание структуры JSON, умение использовать пакет `encoding/json` для сериализации и десериализации данных, а также умение обрабатывать ошибки. Знание базовых типов данных, структур и интерфейсов необходимо для успешной работы с JSON. Если вы хотите улучшить свои знания Go и уверенно работать с JSON и другими форматами данных, рассмотрите курс [Основы Golang](https://purpleschool.ru/course/go-basics?utm_source=knowledgebase&utm_medium=text&utm_campaign=obrabotka-json-v-go). На курсе 193 уроков и 16 упражнений, AI-тренажеры для безлимитной практики с кодом и задачами 24/7, решение задач с живым ревью наставника, еженедельные встречи с менторами.
-
-Пакет `encoding/json` предоставляет удобные функции `json.Marshal` (для кодирования) и `json.Unmarshal` (для декодирования). Давайте посмотрим на их использование.
-
-### Сериализация структуры в JSON
-
-Когда нам нужно представить данные в формате JSON, мы можем использовать `json.Marshal`, которая преобразует структуру в байтовый срез (`[]byte`).
-
-Пример:
+Короткий рабочий пример `json.Marshal` и `json.Unmarshal`:
 
 ```go
 package main
@@ -33,7 +18,50 @@ import (
     "fmt"
 )
 
-// Определяем структуру для сериализации
+type User struct {
+    Name string `json:"name"`
+    Age  int    `json:"age"`
+}
+
+func main() {
+    data, err := json.Marshal(User{Name: "Анна", Age: 22})
+    if err != nil {
+        panic(err)
+    }
+    fmt.Println(string(data)) // {"name":"Анна","age":22}
+
+    var u User
+    if err := json.Unmarshal(data, &u); err != nil {
+        panic(err)
+    }
+    fmt.Printf("%+v\n", u) // {Name:Анна Age:22}
+}
+```
+
+Дальше — теги полей, разбор JSON с неизвестной структурой, обработка ошибок и чтение из потока. Чтобы применить это в проекте, можно пройти курс [Основы Golang](https://purpleschool.ru/course/go-basics?utm_source=knowledgebase&utm_medium=text&utm_campaign=obrabotka-json-v-go).
+
+## Основы работы с JSON в Go
+
+JSON в Go обычно превращают в структуру (`struct`) или в карту (`map`). Базовые операции:
+
+- кодирование (сериализация) структур в JSON — `json.Marshal`;
+- декодирование JSON в структуры — `json.Unmarshal`;
+- разбор JSON, структура которого заранее неизвестна — `map[string]any`.
+
+Для уверенной работы нужны структуры, теги полей и проверка ошибок: и `Marshal`, и `Unmarshal` возвращают `error`. Если хотите систематически закрыть синтаксис Go, структуры и работу с данными — курс [Основы Golang](https://purpleschool.ru/course/go-basics?utm_source=knowledgebase&utm_medium=text&utm_campaign=obrabotka-json-v-go): 193 урока и 16 упражнений, AI-тренажеры, ревью наставника и еженедельные встречи с менторами.
+
+## Сериализация структуры в JSON
+
+`json.Marshal` преобразует значение в байтовый срез (`[]byte`).
+
+```go
+package main
+
+import (
+    "encoding/json"
+    "fmt"
+)
+
 type User struct {
     Name  string `json:"name"`
     Age   int    `json:"age"`
@@ -51,22 +79,14 @@ func main() {
 
     fmt.Println("JSON:", string(jsonData))
 }
-
 ```
 
-**Разбор кода:**
+- Тег `json:"name"` задаёт имя поля в JSON, если оно должно отличаться от имени в Go.
+- `json.Marshal` возвращает `[]byte`, поэтому для вывода его приводят к строке: `string(jsonData)`.
 
-- Мы создаём структуру `User` с тремя полями.
-- Теги `json:"name"` позволяют задать название полей в JSON, если оно должно отличаться от названия в Go.
-- `json.Marshal` кодирует структуру в JSON-строку.
+## Десериализация JSON в структуру
 
-Обратите внимание: `json.Marshal` возвращает байтовый срез, поэтому мы приводим его к строке `string(jsonData)`, чтобы вывести результат.
-
-### Десериализация JSON в структуру
-
-Теперь разберём, как преобразовать JSON в структуру. Здесь используется функция `json.Unmarshal`.
-
-Пример:
+Обратная операция — `json.Unmarshal`.
 
 ```go
 package main
@@ -76,7 +96,6 @@ import (
     "fmt"
 )
 
-// Определяем структуру
 type User struct {
     Name  string `json:"name"`
     Age   int    `json:"age"`
@@ -97,19 +116,33 @@ func main() {
     fmt.Println("Возраст:", user.Age)
     fmt.Println("Email:", user.Email)
 }
-
 ```
 
-**Что здесь происходит?**
+`json.Unmarshal` принимает JSON в виде `[]byte` и **указатель** на значение, куда записать результат. После успешного вызова поля структуры заполнены.
 
-- `json.Unmarshal` принимает JSON-данные в виде `[]byte` и указатель на структуру, куда записывать результат.
-- После успешного выполнения данные из JSON копируются в структуру `user`.
+## Теги json, omitempty и пропуск поля
 
-### Работа с JSON, структура которого неизвестна заранее
+Кроме имени поля в теге часто нужны два модификатора:
 
-Иногда нам нужно обработать JSON, структура которого заранее неизвестна или может изменяться. В таком случае можно использовать `map[string]interface{}` или `interface{}`.
+- `omitempty` — не включать поле в JSON, если у него нулевое значение (`""`, `0`, `false`, `nil`);
+- `-` — полностью исключить поле из кодирования и декодирования.
 
-Пример:
+```go
+type User struct {
+    Name  string `json:"name"`
+    Email string `json:"email,omitempty"`
+    Token string `json:"-"`
+}
+
+func main() {
+    data, _ := json.Marshal(User{Name: "Олег", Token: "secret"})
+    fmt.Println(string(data)) // {"name":"Олег"} — email пустой, Token не попал в JSON
+}
+```
+
+## Работа с JSON, структура которого неизвестна заранее
+
+Если схема JSON заранее неизвестна или меняется, удобно разобрать его в `map[string]any` (эквивалент старшего `map[string]interface{}`).
 
 ```go
 package main
@@ -122,7 +155,7 @@ import (
 func main() {
     jsonString := `{"name": "Анна", "age": 22, "skills": ["Go", "Python", "JavaScript"]}`
 
-    var data map[string]interface{}
+    var data map[string]any
     err := json.Unmarshal([]byte(jsonString), &data)
     if err != nil {
         fmt.Println("Ошибка при разборе JSON:", err)
@@ -133,16 +166,13 @@ func main() {
     fmt.Println("Возраст:", data["age"])
     fmt.Println("Навыки:", data["skills"])
 }
-
 ```
 
-Здесь JSON разбирается в карту (`map`), где ключи — строки, а значения могут быть любыми (`interface{}`). Однако при использовании `interface{}` нужно дополнительно приводить типы, если мы хотим работать с конкретными значениями.
+Значения в карте имеют тип `any`, поэтому для арифметики или обхода вложенных массивов их нужно приводить к конкретному типу.
 
-### Обработка вложенных структур
+## Обработка вложенных структур
 
-Когда JSON содержит вложенные объекты, мы можем использовать составные структуры.
-
-Пример:
+Вложенные объекты JSON описывают вложенными структурами.
 
 ```go
 package main
@@ -152,7 +182,6 @@ import (
     "fmt"
 )
 
-// Определяем вложенные структуры
 type Address struct {
     City  string `json:"city"`
     State string `json:"state"`
@@ -178,14 +207,11 @@ func main() {
     fmt.Println("Город:", person.Address.City)
     fmt.Println("Страна:", person.Address.State)
 }
-
 ```
 
-### Настройка кодирования JSON
+## Ошибка неверного JSON
 
-По умолчанию `json.Marshal` форматирует JSON в одну строку. Если вам нужен читаемый формат, используйте `json.MarshalIndent`.
-
-Пример:
+И `Marshal`, и `Unmarshal` нужно проверять на ошибку. Типичный случай — обрезанный или синтаксически неверный JSON: `Unmarshal` вернёт ошибку, структуру лучше не использовать.
 
 ```go
 package main
@@ -195,7 +221,66 @@ import (
     "fmt"
 )
 
-// Определяем структуру
+type User struct {
+    Name string `json:"name"`
+}
+
+func main() {
+    var user User
+    err := json.Unmarshal([]byte(`{"name":`), &user)
+    if err != nil {
+        fmt.Println("Неверный JSON:", err)
+        return
+    }
+    fmt.Println(user.Name)
+}
+```
+
+Пустая строка, обрывок объекта или неверный тип поля (например, строка вместо числа в `age`) тоже дают `error`. Не игнорируйте его через `_`.
+
+## Потоки: json.NewDecoder и json.NewEncoder
+
+Для тела HTTP-запроса, файла или другого `io.Reader` удобнее `json.NewDecoder`: он читает JSON напрямую из потока, без обязательной промежуточной строки на весь документ. Для записи в `io.Writer` — `json.NewEncoder`.
+
+```go
+package main
+
+import (
+    "encoding/json"
+    "fmt"
+    "strings"
+)
+
+type User struct {
+    Name string `json:"name"`
+    Age  int    `json:"age"`
+}
+
+func main() {
+    r := strings.NewReader(`{"name": "Мария", "age": 25}`)
+    var user User
+    if err := json.NewDecoder(r).Decode(&user); err != nil {
+        fmt.Println("Ошибка при разборе JSON:", err)
+        return
+    }
+    fmt.Println(user.Name, user.Age)
+}
+```
+
+В обработчике HTTP это обычно выглядит как `json.NewDecoder(r.Body).Decode(&user)`.
+
+## Настройка кодирования JSON
+
+По умолчанию `json.Marshal` пишет JSON в одну строку. Для читаемого вывода используйте `json.MarshalIndent`.
+
+```go
+package main
+
+import (
+    "encoding/json"
+    "fmt"
+)
+
 type User struct {
     Name  string `json:"name"`
     Age   int    `json:"age"`
@@ -213,20 +298,16 @@ func main() {
 
     fmt.Println(string(jsonData))
 }
-
 ```
 
-Здесь `json.MarshalIndent(user, "", "  ")` добавляет отступы, делая JSON удобочитаемым.
+`json.MarshalIndent(user, "", "  ")` добавляет переносы строк и отступы в два пробела.
 
-### Заключение
+## Заключение
 
-Пакет `encoding/json` в Go позволяет удобно работать с JSON-данными. Основные моменты, которые стоит запомнить:
+- Для сериализации используйте `json.Marshal`, для читаемого вида — `json.MarshalIndent`.
+- Для десериализации — `json.Unmarshal` или `json.NewDecoder`, если данные приходят потоком.
+- Теги `json:"name"`, `omitempty` и `-` управляют именами и составом полей.
+- Если схема неизвестна заранее, подойдёт `map[string]any`.
+- Ошибку `Marshal` / `Unmarshal` / `Decode` всегда проверяйте: неверный JSON не должен тихо превращаться в пустую структуру.
 
-- **Для сериализации** используйте `json.Marshal`, а для удобного формата — `json.MarshalIndent`.
-- **Для десериализации** применяется `json.Unmarshal`.
-- **Если структура неизвестна заранее**, можно использовать `map[string]interface{}`.
-- **Для вложенных объектов** создавайте соответствующие структуры.
-
-Работа с JSON в Go — это основа многих веб-приложений и сервисов. В этой статье мы разобрали, как сериализовать и десериализовать данные в JSON, а также рассмотрели полезные нюансы и лучшие практики.
-
-Теперь, когда у вас есть представление об обработке JSON в Go, подумайте о том, как эффективно обрабатывать большие объемы данных, использовать пользовательские типы для сериализации и десериализации и обрабатывать сложные структуры JSON. Чтобы систематизировать свои знания Go и писать эффективный код, обратите внимание на курс [Основы Golang](https://purpleschool.ru/course/go-basics?utm_source=knowledgebase&utm_medium=text&utm_campaign=obrabotka-json-v-go). В первых 3 модулях уже доступно бесплатное содержание — начните погружаться в Go прямо сегодня и станьте уверенным разработчиком.
+Чтобы систематизировать синтаксис Go и работу с данными, обратите внимание на курс [Основы Golang](https://purpleschool.ru/course/go-basics?utm_source=knowledgebase&utm_medium=text&utm_campaign=obrabotka-json-v-go). В первых трёх модулях уже есть бесплатное содержание.

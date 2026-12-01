@@ -1,9 +1,9 @@
 ---
 metaTitle: Обработка JSON в Golang
-metaDescription: encoding/json в Go: json.Marshal, json.Unmarshal, теги omitempty, ошибка неверного JSON и json.NewDecoder. Примеры проверены на Go 1.27.
+metaDescription: "encoding/json в Go: json.Marshal, json.Unmarshal, теги omitempty, ошибка неверного JSON и json.NewDecoder. Примеры проверены на Go 1.27."
 author: Александр Гольцман
 title: Обработка JSON в Go
-preview: Разбираем стандартный пакет encoding/json в Go: сериализация и десериализация, теги, обработка ошибок и работа с потоком. Примеры на Go 1.27.
+preview: "Разбираем стандартный пакет encoding/json в Go: сериализация и десериализация, теги, обработка ошибок и работа с потоком. Примеры на Go 1.27."
 ---
 
 JSON (JavaScript Object Notation) — основной формат для обмена данными в веб-сервисах. В Go для этого есть стандартный пакет `encoding/json`: он кодирует структуры в JSON и разбирает JSON обратно. Примеры в статье проверены на **Go 1.27**. Разбираем стабильный `encoding/json`; пакет `encoding/json/v2` здесь не рассматриваем.

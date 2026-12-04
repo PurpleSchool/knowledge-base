@@ -106,6 +106,8 @@ docker exec -it <container_id> top
 # Интерактивный top (выход: q)
 ```
 
+В минимальных образах (Alpine, nginx) команд `ps` и `top` часто нет — нужен пакет `procps`. Интерактивный `top` требует флаг `-it`.
+
 ## Мониторинг ресурсов контейнеров
 
 ### docker stats — реальное время
@@ -181,6 +183,7 @@ docker logs <container_id>
 
 # Запустить в интерактивном режиме
 docker run -it <image> /bin/bash
+# В Alpine и многих минимальных образах bash нет — используйте /bin/sh
 ```
 
 ## Сравнение команд просмотра контейнеров
@@ -199,6 +202,6 @@ docker run -it <image> /bin/bash
 Просмотр контейнеров в Docker: `docker ps` (запущенные), `docker ps -a` (все), `docker top <id>` (процессы), `docker stats` (мониторинг). Для детального просмотра — `docker exec <id> ps aux`. Частые проблемы: «No such container» (проверьте `docker ps -a`), «Cannot connect to daemon» (запустите Docker или добавьте пользователя в группу docker).
 
 **Дополнительные материалы:**
-- [Официальная документация Docker — docker ps](https://docs.docker.com/engine/reference/commandline/ps/)
-- [Официальная документация Docker — docker stats](https://docs.docker.com/engine/reference/commandline/stats/)
-- [Официальная документация Docker — docker top](https://docs.docker.com/engine/reference/commandline/top/)
+- [Официальная документация Docker — docker ps](https://docs.docker.com/reference/cli/docker/container/ls/)
+- [Официальная документация Docker — docker stats](https://docs.docker.com/reference/cli/docker/container/stats/)
+- [Официальная документация Docker — docker top](https://docs.docker.com/reference/cli/docker/container/top/)

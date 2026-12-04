@@ -214,6 +214,6 @@ print("Пуск!")
 
 **Дополнительные материалы:**
 - [Официальная документация Python — tutorial](https://docs.python.org/3/tutorial/)
-- [Официальная документация Python — built-in functions](https://docs.python.org/3/library/functions.html)
+- [Официальная документация Python — built-in functions](https://docs.python.org/3/builtins/functions.html)
 - [Работа с числами — int(input())](/knowledge-base/python/func-vars/python-s-int-input)
 - [Округление чисел](/knowledge-base/python/data/okruglenie-chisel-v-python)

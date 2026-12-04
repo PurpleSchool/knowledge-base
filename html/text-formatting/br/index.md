@@ -739,7 +739,7 @@ CSS:
 Тег `<br>` создаёт перенос строки внутри текста. Используйте для адресов, стихов, подписей — где перенос — часть смысла. Не используйте для отступов между блоками (используйте CSS `margin`), для создания структуры (используйте `<p>`, `<div>`) или множественные `<br><br>` (неуправляемо). Альтернативы: CSS `white-space: pre-line` сохраняет переносы из исходника без `<br>`. Правильная форма: `<br>` (не `</br>`).
 
 **Дополнительные материалы:**
-- [Официальная документация HTML — br](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/br)
+- [Официальная документация HTML — br](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/br)
 - [Спецификация HTML — br элемент](https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-br-element)
 - [Атрибуты в HTML — alt](/knowledge-base/html/media/alt)
 

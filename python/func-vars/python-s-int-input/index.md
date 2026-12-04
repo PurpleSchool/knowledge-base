@@ -156,7 +156,7 @@ print("Сумма:", a + b + c)
 `int(input())` преобразует ввод пользователя из строки в целое число. Без `int()` нельзя выполнять математические операции (TypeError). Частая ошибка: `ValueError: invalid literal for int()` — пользователь ввёл не число. Решение: обработка `try/except`. Для дробных — `float(input())`. Для нескольких чисел через пробел: `[int(x) for x in input().split()]`.
 
 **Дополнительные материалы:**
-- [Официальная документация Python — input()](https://docs.python.org/3/library/functions.html#input)
-- [Официальная документация Python — int()](https://docs.python.org/3/library/functions.html#int)
+- [Официальная документация Python — input()](https://docs.python.org/3/builtins/functions.html#input)
+- [Официальная документация Python — int()](https://docs.python.org/3/builtins/functions.html#int)
 - [Программа на Python](/knowledge-base/python/osnovy/python-programma)
 - [Округление чисел](/knowledge-base/python/data/okruglenie-chisel-v-python)

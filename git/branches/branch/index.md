@@ -786,7 +786,7 @@ git branch
 **Дополнительные материалы:**
 - [Официальная документация Git — git-branch](https://git-scm.com/docs/git-branch)
 - [Официальная документация Git — git-switch](https://git-scm.com/docs/git-switch)
-- [Слияние веток в Git](/knowledge-base/git/branches/merge)
+- [Слияние веток — git merge](/knowledge-base/git/merge/merge)
 - [Работа с удалёнными ветками — git pull](/knowledge-base/git/remote/pull)
 - [Выборочный перенос коммитов — git cherry-pick](/knowledge-base/git/specialized/cherry_pick)
 

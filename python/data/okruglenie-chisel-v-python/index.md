@@ -100,14 +100,17 @@ def round_up(x):
 round_up(2.5)  # 3
 ```
 
-### Ошибка: `math.ceil()` и `math.floor()` возвращают float в Python 2
-
-В Python 3 эти функции возвращают `int`, но в Python 2 — `float`. Если нужен int:
+### Ошибка: попытка округлить строку
 
 ```python
-import math
-x = 2.7
-result = int(math.ceil(x))  # Всегда int
+x = "3.14"
+round(x, 2)  # TypeError: type str doesn't define __round__ method
+```
+
+**Решение:** сначала преобразуйте в число:
+```python
+x = "3.14"
+round(float(x), 2)  # 3.14
 ```
 
 ### Частозадаваемые вопросы

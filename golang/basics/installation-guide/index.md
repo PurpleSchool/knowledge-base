@@ -1,6 +1,6 @@
 ---
-metaTitle: Установка Golang
-metaDescription: Руководство по установке Go (Golang) на Windows, macOS и Linux.
+metaTitle: "Установка Golang: скачать и поставить Go на Windows и Linux"
+metaDescription: "Как установить Golang (Go): скачать дистрибутив, поставить на Windows, Linux и macOS, проверить версию командой go version и настроить GOPATH."
 author: Дмитрий Нечаев
 title: Установка Golang
 preview: Узнайте, как установить Go (Golang) на свою операционную систему - Windows, macOS или Linux.

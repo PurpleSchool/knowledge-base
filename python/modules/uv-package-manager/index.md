@@ -6,7 +6,7 @@ title: "uv — современный менеджер пакетов Python"
 preview: "uv — сверхбыстрый менеджер пакетов для Python, написанный на Rust. Заменяет pip, pip-tools, virtualenv и Poetry в одном инструменте."
 ---
 
-uv — это инструмент для управления пакетами и проектами на Python, написанный на Rust командой Astral (авторы Ruff). Он в десятки раз быстрее pip, заменяет сразу несколько утилит и предлагает единый интерфейс для всего цикла работы с проектом.
+Что такое uv в Python: это быстрый менеджер пакетов и инструмент окружений и версий Python, написанный на Rust командой Astral. Пакетный менеджер uv заменяет pip, venv, pip-tools, pyenv и Poetry: ставит пакеты, создаёт виртуальные окружения, фиксирует зависимости в lockfile и ставит нужный интерпретатор. По скорости установки пакетов uv заметно быстрее pip и предлагает единый интерфейс для всего цикла работы с проектом.
 
 ## Зачем нужен uv
 
@@ -20,9 +20,9 @@ uv — это инструмент для управления пакетами 
 
 uv объединяет всё это в один бинарный файл. При этом он совместим со стандартом `pyproject.toml` и форматом `requirements.txt`, поэтому его можно внедрять постепенно.
 
-## Установка
+## Установка uv
 
-На macOS и Linux:
+На macOS и Linux (официальный установщик):
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -34,20 +34,48 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
+Через Homebrew (macOS и Linux):
+
+```bash
+brew install uv
+```
+
+Через pipx (изолированная установка CLI-утилиты):
+
+```bash
+pipx install uv
+```
+
 Через pip (если уже есть Python):
 
 ```bash
 pip install uv
 ```
 
-Проверка установки:
+После установки откройте новый терминал и проверьте версию:
 
 ```bash
 uv --version
 # uv 0.5.x (..)
 ```
 
-uv — это единственный бинарный файл без зависимостей. Обновление выполняется командой `uv self update`.
+uv — это единственный бинарный файл без зависимостей. Обновление выполняется командой `uv self update`. Если команда не находится, смотрите раздел «Частые ошибки» ниже.
+
+### `uv` не найден в PATH
+
+Официальный установщик кладёт бинарник в `~/.local/bin` на macOS и Linux или в `%USERPROFILE%\.local\bin` на Windows. Если оболочка пишет `command not found`, `uv: command not found` или `uv не является внутренней или внешней командой`, добавьте каталог в PATH и откройте новый терминал:
+
+```bash
+# macOS / Linux
+export PATH="$HOME/.local/bin:$PATH"
+uv --version
+```
+
+```powershell
+# Windows PowerShell, текущая сессия
+$env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+uv --version
+```
 
 ## Управление версиями Python
 
@@ -187,6 +215,16 @@ uv sync --no-dev
 # Только конкретные группы
 uv sync --group lint
 ```
+
+### Что делает `uv sync`
+
+Что делает `uv sync`: команда создаёт или обновляет `.venv` и приводит набор установленных пакетов в строгое соответствие с `pyproject.toml` и `uv.lock`. Лишние пакеты, которых нет в lockfile, из окружения проекта удаляются. Если `uv.lock` устарел относительно `pyproject.toml`, команда пересчитывает lockfile и затем синхронизирует окружение.
+
+Отличие от соседних команд:
+
+- `uv add requests` — добавляет пакет в `pyproject.toml`, обновляет `uv.lock` и ставит пакет в окружение проекта.
+- `uv pip install requests` — ставит пакет в текущее окружение в стиле pip и не меняет `pyproject.toml` и `uv.lock`.
+- `uv sync` — ничего не добавляет в зависимости проекта, а только выравнивает окружение по уже описанным файлам.
 
 ## Lockfile
 
@@ -444,6 +482,24 @@ override-dependencies = [
 
 ## Сравнение с другими инструментами
 
+Соответствие привычных команд pip, venv, pyenv и Poetry командам uv:
+
+| pip / venv / Poetry | uv |
+|---|---|
+| создать проект | `uv init` |
+| `pip install requests` | `uv pip install requests` или `uv add requests` |
+| `python -m venv .venv` | `uv venv` |
+| `source .venv/bin/activate` | `uv run ...` (активация не обязательна) |
+| запуск скрипта `python script.py` | `uv run python script.py` |
+| `pip install -r requirements.txt` | `uv pip install -r requirements.txt` или `uv sync` |
+| `pip freeze > requirements.txt` | `uv pip freeze > requirements.txt` |
+| `pip-compile requirements.in` | `uv pip compile requirements.in -o requirements.txt` |
+| `poetry add requests` | `uv add requests` |
+| `poetry install` | `uv sync` |
+| `poetry lock` | `uv lock` |
+| `pyenv install 3.12` | `uv python install 3.12` |
+| `pipx install ruff` | `uv tool install ruff` |
+
 | Задача | pip | Poetry | uv |
 |---|---|---|---|
 | Установка пакетов | `pip install` | `poetry add` | `uv add` |
@@ -510,6 +566,12 @@ CMD ["uv", "run", "uvicorn", "my_app.main:app", "--host", "0.0.0.0"]
 ```
 
 Кеширование слоёв работает правильно: зависимости переустанавливаются только при изменении `pyproject.toml` или `uv.lock`.
+
+## Частые ошибки
+
+### `uv pip install` вместо `uv add`
+
+`uv pip install flask` ставит Flask в окружение, но не записывает зависимость в `pyproject.toml`. При следующем `uv sync` пакет может исчезнуть, потому что окружение выравнивается по lockfile. Для проекта с `pyproject.toml` используйте `uv add flask`. Команду `uv pip install` оставляйте для режима совместимости с pip и файлов `requirements.txt`.
 
 ## Итог
 
